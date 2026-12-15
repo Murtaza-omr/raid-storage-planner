@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مخطّط RAID والتخزين | RAID &amp; Storage Planner — المبرمج مرتضى</title>
+<meta name="description" content="Real RAID / ZFS storage planner: usable capacity, fault tolerance, rebuild time, cost per TB and failure risk, computed live in your browser. By Programmer Mortada.">
+<style>
+:root{--bg:#070b16;--panel:rgba(255,255,255,.055);--panel2:rgba(255,255,255,.09);--line:rgba(255,255,255,.13);
+--txt:#eef2ff;--mut:#9fb0d0;--acc:#38e1c6;--acc2:#7c6cff;--warn:#ffb648;--bad:#ff5d73;--good:#3ddc84;--rad:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:
+ radial-gradient(900px 500px at 85% -10%,rgba(124,108,255,.35),transparent 60%),
+ radial-gradient(800px 480px at 5% 0%,rgba(56,225,198,.22),transparent 55%),var(--bg);color:var(--txt);min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 90px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:18px 20px;
+ background:linear-gradient(135deg,rgba(124,108,255,.20),rgba(56,225,198,.12));border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(10px)}
+h1{margin:0;font-size:clamp(22px,4.5vw,34px);line-height:1.25}
+.sub{color:var(--mut);margin-top:6px;font-size:15px;max-width:720px;line-height:1.7}
+.credit{font-weight:700;color:var(--acc);margin-top:8px}
+.logo{width:74px;height:74px;flex:0 0 auto;animation:floaty 4s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+.logo .platter{transform-origin:50px 50px;animation:spin 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+button,select,input{font:inherit;color:var(--txt)}
+.btn{background:linear-gradient(135deg,#5440d8,#2b62c4);border:0;border-radius:12px;padding:10px 16px;cursor:pointer;font-weight:700;
+ transition:transform .15s,box-shadow .15s;box-shadow:0 6px 18px rgba(79,140,255,.35)}
+.btn:hover{transform:translateY(-2px)} .btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--panel2);border:1px solid var(--line);box-shadow:none}
+.btn.small{padding:9px 13px;font-size:13.5px;min-height:44px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:18px;margin-top:16px;backdrop-filter:blur(8px);
+ animation:rise .55s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card h2{margin:0 0 6px;font-size:20px;display:flex;align-items:center;gap:9px}
+.hint{color:var(--mut);font-size:13.5px;line-height:1.7;margin:4px 0 12px}
+.ico{width:26px;height:26px;flex:0 0 auto;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px) rotate(-4deg)}}
+.card:hover .ico{animation-duration:.7s}
+.ico *{transition:all .25s}
+.card:hover .ico .pulse{stroke:var(--acc)}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:12px;margin-top:12px}
+.stat{background:linear-gradient(160deg,var(--panel2),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:16px;padding:14px;position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--acc),var(--acc2))}
+.stat .k{color:var(--mut);font-size:12.5px;line-height:1.5}
+.stat .v{font-size:clamp(20px,3.4vw,27px);font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.stat .u{font-size:12px;color:var(--mut);font-weight:600}
+.bar{height:9px;background:rgba(255,255,255,.09);border-radius:99px;overflow:hidden;margin-top:9px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}
+label.f{display:block;font-size:13.5px;color:var(--mut);line-height:1.6}
+label.f b{color:var(--txt)}
+input[type=number],select{width:100%;margin-top:5px;font-size:16px;min-height:44px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:11px;padding:10px 12px;outline:none}
+input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(56,225,198,.2)}
+input[type=range]{width:100%;accent-color:var(--acc);margin-top:8px}
+.presets{display:flex;flex-wrap:wrap;gap:9px;margin-top:6px}
+.alert{border-radius:14px;padding:13px 15px;line-height:1.75;font-size:14.5px;margin-top:13px;display:none}
+.alert.show{display:block;animation:rise .4s ease both}
+.alert.bad{background:rgba(255,93,115,.14);border:1px solid rgba(255,93,115,.5)}
+.alert.warn{background:rgba(255,182,72,.13);border:1px solid rgba(255,182,72,.5)}
+.alert.good{background:rgba(61,220,132,.12);border:1px solid rgba(61,220,132,.45)}
+.bays{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px;margin-top:10px}
+.bay{border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center;background:rgba(0,0,0,.28);transition:transform .2s}
+.bay:hover{transform:translateY(-3px) scale(1.03)}
+.bay .disc{width:44px;height:44px;margin:0 auto 6px;border-radius:50%;position:relative;
+ background:conic-gradient(from 0deg,#cfd8ff,#5b6b9e,#cfd8ff,#39466e,#cfd8ff);animation:spin 5s linear infinite}
+.bay .disc::after{content:"";position:absolute;inset:16px;border-radius:50%;background:#0b1020;border:2px solid rgba(255,255,255,.35)}
+.bay.data{border-color:rgba(56,225,198,.55)} .bay.parity{border-color:rgba(255,182,72,.65)}
+.bay.mirror{border-color:rgba(124,108,255,.65)} .bay.spare{border-color:rgba(159,176,208,.5);opacity:.75}
+.bay .role{font-size:11.5px;font-weight:700}.bay .cap{font-size:11px;color:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--mut);margin-top:10px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:center;font-variant-numeric:tabular-nums}
+th{color:var(--mut);font-weight:700}
+tr.row{cursor:pointer;transition:background .15s} tr.row:hover{background:rgba(56,225,198,.08)}
+tr.sel{background:rgba(124,108,255,.18);font-weight:700}
+tr.invalid{opacity:.5;cursor:default}
+.tscroll{overflow-x:auto}
+canvas{width:100%;height:auto;display:block}
+.log{background:rgba(0,0,0,.32);border:1px solid var(--line);border-radius:14px;padding:12px 14px;max-height:190px;overflow:auto;
+ font-size:13px;line-height:1.9;color:var(--mut)}
+.log b{color:var(--acc)}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+footer{color:var(--mut);font-size:13px;line-height:1.8;margin-top:20px;text-align:center}
+/* Sabouna */
+#sabBtn{position:fixed;inset-inline-end:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:66px;height:66px;border-radius:50%;border:3px solid rgba(255,255,255,.35);
+ background:radial-gradient(circle at 32% 28%,#ff8a8a,#e81f2e 55%,#a30d1a);cursor:pointer;z-index:60;box-shadow:0 10px 28px rgba(232,31,46,.5);
+ transition:transform .2s;animation:floaty 4.5s ease-in-out infinite}
+#sabBtn:hover{animation-play-state:paused;transform:scale(1.08)} #sabBtn:active{animation-play-state:paused;transform:scale(.94)}
+.eye{position:absolute;top:20px;width:15px;height:19px;background:#fff;border-radius:50%;overflow:hidden}
+.eye.l{inset-inline-start:14px}.eye.r{inset-inline-end:14px}
+.pupil{position:absolute;width:7px;height:9px;border-radius:50%;background:#16121f;left:4px;top:5px;transition:transform .08s linear}
+#sabPanel{position:fixed;inset-inline-end:16px;bottom:94px;width:min(380px,calc(100vw - 32px));max-height:min(560px,78dvh);z-index:61;
+ background:rgba(13,18,36,.97);border:1px solid var(--line);border-radius:20px;display:flex;flex-direction:column;overflow:hidden;
+ opacity:0;pointer-events:none;visibility:hidden;transform:translateY(16px) scale(.97);transition:all .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+#sabPanel.open{opacity:1;pointer-events:auto;visibility:visible;transform:none;transition:all .28s cubic-bezier(.2,.8,.2,1)}
+.sabHead{display:flex;align-items:center;gap:10px;padding:13px 15px;background:linear-gradient(135deg,rgba(232,31,46,.35),rgba(124,108,255,.25));font-weight:800}
+.miniBall{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ff8a8a,#e81f2e 60%,#a30d1a);position:relative;flex:0 0 auto}
+.miniBall i{position:absolute;top:9px;width:6px;height:8px;background:#fff;border-radius:50%}
+.miniBall i:first-child{inset-inline-start:7px}.miniBall i:last-child{inset-inline-end:7px}
+#sabClose{margin-inline-start:auto;background:none;border:0;color:var(--txt);font-size:19px;cursor:pointer;min-width:44px;min-height:44px}
+#sabMsgs{padding:13px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;font-size:14px;line-height:1.75}
+.msg{padding:9px 12px;border-radius:14px;max-width:92%;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:var(--panel2);align-self:flex-start;border-end-start-radius:4px}
+.msg.me{background:linear-gradient(135deg,var(--acc2),#4f8cff);align-self:flex-end;border-end-end-radius:4px}
+.msg.think{color:var(--mut);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.quick{display:flex;flex-wrap:wrap;gap:7px;padding:0 13px 10px}
+.quick button{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:8px 12px;font-size:12.5px;cursor:pointer;transition:all .15s;min-height:40px}
+.quick button:hover{border-color:var(--acc);transform:translateY(-1px)}
+.sabForm{display:flex;gap:8px;padding:11px;border-top:1px solid var(--line)}
+.sabForm input{flex:1;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:11px;padding:10px;outline:none;min-width:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:560px){.wrap{padding:12px 10px 90px}header{padding:15px}.logo{width:56px;height:56px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1 id="tTitle"></h1>
+    <div class="sub" id="tSub"></div>
+    <div class="credit" id="tCredit"></div>
+  </div>
+  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+    <rect x="8" y="14" width="84" height="72" rx="12" fill="rgba(255,255,255,.07)" stroke="#38e1c6" stroke-width="2.5"/>
+    <g class="platter"><circle cx="50" cy="50" r="26" fill="none" stroke="#7c6cff" stroke-width="5" stroke-dasharray="26 12"/>
+    <circle cx="50" cy="50" r="15" fill="none" stroke="#38e1c6" stroke-width="4" stroke-dasharray="14 9"/></g>
+    <circle cx="50" cy="50" r="5" fill="#eef2ff"/><circle cx="84" cy="24" r="3.5" fill="#3ddc84"/>
+  </svg>
+  <button class="btn ghost" id="langBtn" type="button"></button>
+</header>
+
+<section class="card" aria-label="dashboard">
+  <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#38e1c6" stroke-width="2"><path class="pulse" d="M3 20V10M9 20V4M15 20v-8M21 20H3"/></svg><span id="tDash"></span></h2>
+  <p class="hint" id="tDashHint"></p>
+  <div class="dash" id="dash"></div>
+  <div class="alert" id="alertBox" role="alert"></div>
+</section>
+
+<section class="card">
+  <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#7c6cff" stroke-width="2"><circle cx="12" cy="12" r="3"/><path class="pulse" d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span id="tCfg"></span></h2>
+  <p class="hint" id="tCfgHint"></p>
+  <div class="presets" id="presets"></div>
+  <div class="grid" style="margin-top:14px">
+    <label class="f"><b id="lLevel"></b><select id="inLevel"></select></label>
+    <label class="f"><b id="lCount"></b><input type="number" inputmode="decimal" id="inCount" min="1" max="60" step="1"><input type="range" id="rgCount" min="1" max="60" step="1"></label>
+    <label class="f"><b id="lSize"></b><input type="number" inputmode="decimal" id="inSize" min="0.1" max="40" step="0.5"></label>
+    <label class="f"><b id="lType"></b><select id="inType"></select></label>
+    <label class="f"><b id="lPrice"></b><input type="number" inputmode="decimal" id="inPrice" min="0" max="10000000" step="1"></label>
+    <label class="f"><b id="lSpare"></b><input type="number" inputmode="decimal" id="inSpare" min="0" max="10" step="1"></label>
+    <label class="f"><b id="lOverhead"></b><input type="number" inputmode="decimal" id="inOverhead" min="0" max="50" step="0.5"></label>
+    <label class="f"><b id="lRebuild"></b><input type="number" inputmode="decimal" id="inRebuild" min="1" max="5000" step="5"></label>
+    <label class="f"><b id="lAfr"></b><input type="number" inputmode="decimal" id="inAfr" min="0" max="50" step="0.1"></label>
+    <label class="f"><b id="lWatts"></b><input type="number" inputmode="decimal" id="inWatts" min="0" max="100" step="0.5"></label>
+    <label class="f"><b id="lKwh"></b><input type="number" inputmode="decimal" id="inKwh" min="0" max="1000" step="0.01"></label>
+    <label class="f"><b id="lCurrency"></b><select id="inCurrency"><option value="$">$ USD</option><option value="€">€ EUR</option><option value="د.ع">د.ع IQD</option></select></label>
+  </div>
+  <div class="actions">
+    <button class="btn small" id="btnSave" type="button"></button>
+    <button class="btn ghost small" id="btnLoad" type="button"></button>
+    <button class="btn ghost small" id="btnJson" type="button"></button>
+    <button class="btn ghost small" id="btnCsv" type="button"></button>
+    <button class="btn ghost small" id="btnCopy" type="button"></button>
+  </div>
+</section>
+
+<section class="card">
+  <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#ffb648" stroke-width="2"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path class="pulse" d="M7 7.5h.01M7 16.5h.01"/></svg><span id="tBays"></span></h2>
+  <p class="hint" id="tBaysHint"></p>
+  <div class="bays" id="bays"></div>
+  <div class="legend" id="legend"></div>
+</section>
+
+<section class="card">
+  <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#38e1c6" stroke-width="2"><path class="pulse" d="M4 20V8M10 20V4M16 20v-9M22 20H2"/></svg><span id="tCompare"></span></h2>
+  <p class="hint" id="tCompareHint"></p>
+  <canvas id="chart" width="1060" height="330" role="img" aria-label="RAID comparison chart"></canvas>
+  <div class="tscroll"><table id="cmpTable"></table></div>
+</section>
+
+<section class="card">
+  <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#3ddc84" stroke-width="2"><path class="pulse" d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg><span id="tRisk"></span></h2>
+  <p class="hint" id="tRiskHint"></p>
+  <div class="dash" id="riskDash"></div>
+</section>
+
+<section class="card">
+  <h2><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#9fb0d0" stroke-width="2"><path class="pulse" d="M5 4h14M5 9h14M5 14h9M5 19h6"/></svg><span id="tLog"></span></h2>
+  <div class="log" id="log"></div>
+</section>
+
+<footer id="tFooter"></footer>
+</div>
+
+<button id="sabBtn" type="button" aria-label="Sabouna AI" aria-expanded="false" aria-controls="sabPanel">
+  <span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span>
+</button>
+<div id="sabPanel" role="dialog" aria-label="Sabouna AI">
+  <div class="sabHead"><span class="miniBall"><i></i><i></i></span><span>صابونة AI · Sabouna AI</span>
+    <button id="sabClose" type="button" aria-label="Close">✕</button></div>
+  <div id="sabMsgs" aria-live="polite"></div>
+  <div class="quick" id="sabQuick"></div>
+  <div class="sabForm"><input id="sabInput" type="text" autocomplete="off"><button class="btn small" id="sabSend" type="button"></button></div>
+</div>
+
+<script>
+"use strict";
+/* ===== Real RAID math =====
+   usable drives per level (n = array drives, spares excluded):
+   0:n  1:1 (mirror of n)  5:n-1  6:n-2  10:n/2  50:n-2 (2 groups)  60:n-4 (2 groups)
+   Z1:n-1 Z2:n-2 Z3:n-3. Fault tolerance = guaranteed simultaneous failures survived. */
+const LEVELS={
+ "0":{min:2,usable:n=>n,parity:0,fault:()=>0,rMul:n=>n,wMul:n=>n,seqR:n=>n,seqW:n=>n},
+ "1":{min:2,usable:()=>1,parity:null,fault:n=>n-1,rMul:n=>n,wMul:()=>1,seqR:n=>n,seqW:()=>1},
+ "5":{min:3,usable:n=>n-1,parity:1,fault:()=>1,rMul:n=>n-1,wMul:n=>n/4,seqR:n=>n-1,seqW:n=>n-1},
+ "6":{min:4,usable:n=>n-2,parity:2,fault:()=>2,rMul:n=>n-2,wMul:n=>n/6,seqR:n=>n-2,seqW:n=>n-2},
+ "10":{min:4,even:true,usable:n=>n/2,parity:null,fault:()=>1,rMul:n=>n,wMul:n=>n/2,seqR:n=>n,seqW:n=>n/2},
+ "50":{min:6,usable:n=>n-2,parity:2,fault:()=>1,rMul:n=>n-2,wMul:n=>n/4,seqR:n=>n-2,seqW:n=>n-2},
+ "60":{min:8,usable:n=>n-4,parity:4,fault:()=>2,rMul:n=>n-4,wMul:n=>n/6,seqR:n=>n-4,seqW:n=>n-4},
+ "Z1":{min:3,usable:n=>n-1,parity:1,fault:()=>1,rMul:n=>n-1,wMul:n=>n/4,seqR:n=>n-1,seqW:n=>n-1},
+ "Z2":{min:4,usable:n=>n-2,parity:2,fault:()=>2,rMul:n=>n-2,wMul:n=>n/6,seqR:n=>n-2,seqW:n=>n-2},
+ "Z3":{min:5,usable:n=>n-3,parity:3,fault:()=>3,rMul:n=>n-3,wMul:n=>n/8,seqR:n=>n-3,seqW:n=>n-3}
+};
+const TYPES={hdd:{iops:150,seq:180,ure:1e14},ssd:{iops:80000,seq:520,ure:1e16},nvme:{iops:400000,seq:3500,ure:1e17}};
+function validLevel(lv,n){const L=LEVELS[lv];if(!L)return false;if(n<L.min)return false;if(L.even&&n%2)return false;return L.usable(n)>=1;}
+function compute(s){
+ const n=s.count-s.spare, L=LEVELS[s.level], T=TYPES[s.type];
+ const ok=validLevel(s.level,n)&&s.size>0;
+ const raw=s.count*s.size, arrayRaw=Math.max(n,0)*s.size;
+ const usableDrives=ok?L.usable(n):0;
+ const usableTB=usableDrives*s.size*(1-s.overhead/100);
+ const eff=raw>0?usableTB/raw*100:0;
+ const cost=s.count*s.price;
+ const rebuildH=(ok&&s.level!=="0")?(s.size*1e6)/(s.rebuild*3600):0; /* TB->MB decimal, MB/s */
+ const readDrives=(s.level==="1"||s.level==="10")?1:(s.level==="50"||s.level==="60")?Math.max(Math.ceil(n/2)-1,1):Math.max(n-1,0);
+ const bitsRead=readDrives*s.size*8e12;
+ const ureRisk=(ok&&s.level!=="0")?(1-Math.exp(-bitsRead/T.ure))*100:0;
+ const pOneYear=(1-Math.pow(1-s.afr/100,s.count))*100;
+ const watts=s.count*s.watts, kwhYear=watts/1000*24*365, powerCost=kwhYear*s.kwh;
+ return {ok,n,raw,arrayRaw,usableDrives,usableTB,eff,cost,costPerTB:usableTB>0?cost/usableTB:0,
+  fault:ok?L.fault(n):0,parityDrives:ok?(L.parity===null?n-usableDrives:L.parity):0,
+  rIops:ok?Math.round(T.iops*L.rMul(n)):0,wIops:ok?Math.round(T.iops*L.wMul(n)):0,
+  seqR:ok?Math.round(T.seq*L.seqR(n)):0,seqW:ok?Math.round(T.seq*L.seqW(n)):0,
+  rebuildH,ureRisk,pOneYear,watts,kwhYear,powerCost};
+}
+const I18N={
+ar:{dir:"rtl",langBtn:"English",title:"مخطّط RAID والتخزين",credit:"المبرمج مرتضى / Programmer Mortada",
+ sub:"خطّط مصفوفة تخزين NAS أو سيرفر حقيقية قبل الشراء: السعة الفعلية، تحمّل الأعطال، زمن إعادة البناء، الكلفة لكل تيرابايت ومخاطر الفشل — كلها محسوبة حياً من أرقامك.",
+ dash:"لوحة التحكم الحية",dashHint:"مؤشرات حقيقية محسوبة فوراً من إعداداتك بالأسفل — غيّر أي رقم وتتحدث اللوحة والرسوم وسجل الأحداث.",
+ cfg:"إعدادات المصفوفة",cfgHint:"أدخل أقراصك الحقيقية أو المخطط شراؤها، والأسعار بالعملة التي تختارها (المبدّل يغيّر الرمز فقط). الحالات المستحيلة (مثل RAID 5 بقرصين) تظهر كتحذير صريح ولا تُحسب كأنها تعمل. الخطوات: ١ اختر خطة جاهزة أو عدّل الإعدادات ٢ راقب لوحة التحكم ٣ قارن المستويات واضغط صفاً لاعتماده ٤ راجع المخاطر ثم احفظ أو صدّر.",
+ level:"مستوى RAID / ZFS",count:"عدد الأقراص الكلي",size:"سعة القرص الواحد (TB)",type:"نوع القرص",
+ price:"سعر القرص الواحد",spare:"أقراص احتياطية ساخنة (Hot Spare)",overhead:"حجز نظام الملفات / ZFS (%)",
+ rebuild:"سرعة إعادة البناء (MB/s)",afr:"معدل فشل القرص السنوي AFR (%)",watts:"استهلاك القرص (Watt)",
+ kwh:"سعر الكيلوواط ساعة",currency:"العملة",
+ types:{hdd:"HDD ميكانيكي",ssd:"SSD SATA",nvme:"NVMe"},
+ levels:{"0":"RAID 0 — تجريد، بلا حماية","1":"RAID 1 — مرآة","5":"RAID 5 — تكافؤ واحد","6":"RAID 6 — تكافؤ مزدوج",
+  "10":"RAID 10 — مرايا مجرّدة","50":"RAID 50 — مجموعتا RAID 5","60":"RAID 60 — مجموعتا RAID 6",
+  "Z1":"RAIDZ1 (ZFS)","Z2":"RAIDZ2 (ZFS)","Z3":"RAIDZ3 (ZFS)"},
+ presets:[["🏠 NAS منزلي 4×4TB",{level:"5",count:4,size:4,type:"hdd",price:95,spare:0,overhead:3,rebuild:120,afr:1.5,watts:7,kwh:0.12,currency:"$"}],
+  ["📸 أرشيف صور 6×8TB",{level:"Z2",count:6,size:8,type:"hdd",price:170,spare:1,overhead:3,rebuild:120,afr:1.5,watts:7,kwh:0.12,currency:"$"}],
+  ["🏢 مكتب SSD 8×2TB",{level:"10",count:8,size:2,type:"ssd",price:150,spare:0,overhead:3,rebuild:400,afr:0.8,watts:3,kwh:0.12,currency:"$"}],
+  ["🎬 سيرفر وسائط 12×16TB",{level:"6",count:12,size:16,type:"hdd",price:280,spare:1,overhead:3,rebuild:120,afr:1.5,watts:7,kwh:0.12,currency:"$"}]],
+ save:"💾 حفظ خطتي",load:"📂 استرجاع المحفوظة",json:"⬇ تقرير JSON",csv:"⬇ مقارنة CSV",copy:"📋 نسخ الملخص",
+ bays:"خانات الأقراص",baysHint:"كل قرص في مصفوفتك ودوره في المستوى المختار: بيانات، تكافؤ (موزّع فعلياً على كل الأقراص في RAID 5/6 وZFS، والتلوين هنا بعدد أقراص التكافؤ المكافئ)، مرآة، أو احتياطي ساخن ينتظر عطلاً ليبدأ إعادة البناء تلقائياً.",
+ roles:{data:"بيانات",parity:"تكافؤ",mirror:"مرآة",spare:"احتياطي ساخن"},
+ compare:"مقارنة كل المستويات على نفس الأقراص",compareHint:"نفس عدد الأقراص وحجمها بكل مستوى ممكن — اضغط أي صف لاعتماده. الصفوف الباهتة مستحيلة بعدد أقراصك الحالي.",
+ risk:"المخاطر والطاقة",riskHint:"تقديرات هندسية معلنة الأساس: احتمال عطل قرص واحد على الأقل سنوياً من AFR الذي أدخلته، وخطر خطأ قراءة غير قابل للتصحيح (URE) أثناء إعادة البناء حسب نوع القرص، وكلفة الكهرباء السنوية.",
+ log:"سجل الأحداث",footer:"كل الحسابات تجري في متصفحك وبياناتك لا تغادر جهازك؛ أسئلة صابونة العامة فقط تُرسل إلى موقع صابونة. أرقام IOPS والسرعة تقديرات قياسية مضروبة بمعاملات المستوى، والسعة والكلفة وزمن إعادة البناء حسابات مباشرة من مدخلاتك.",
+ st:{usable:"السعة القابلة للاستخدام",raw:"السعة الخام الكلية",eff:"كفاءة التخزين",fault:"أعطال متزامنة تُحتمل",
+  cost:"كلفة الأقراص الكلية",perTB:"الكلفة لكل TB فعلي",rebuild:"زمن إعادة بناء قرص",rIops:"قراءة عشوائية تقديرية",
+  wIops:"كتابة عشوائية تقديرية",seqR:"قراءة متسلسلة تقديرية",seqW:"كتابة متسلسلة تقديرية",drives:"أقراص المصفوفة / الاحتياطي"},
+ riskSt:{pYear:"احتمال عطل ≥ قرص خلال سنة",ure:"احتمال مواجهة خطأ URE أثناء إعادة البناء (التكافؤ المزدوج يصحّحه)",watts:"الاستهلاك الكلي",kwh:"الطاقة سنوياً",pcost:"كلفة الكهرباء سنوياً",parity:"أقراص التكافؤ/المرآة"},
+ units:{tb:"TB",h:"ساعة",d:"يوم",iops:"IOPS",mbs:"MB/s",w:"W",kwh:"kWh/سنة"},
+ invalid:(lv,n,min)=>"⚠️ المستوى "+lv+" غير ممكن بـ"+n+" قرص في المصفوفة (يحتاج "+min+" على الأقل"+(lv==="10"?" وعدداً زوجياً":"")+") — اللوحة تعرض صفراً بصراحة بدل أرقام وهمية. زد الأقراص أو اختر مستوى آخر.",
+ warnNoProtect:"⚠️ RAID 0 بلا أي حماية: عطل قرص واحد يفقد المصفوفة كلها. مناسب للسرعة المؤقتة فقط، لا لبيانات لا نسخة احتياطية لها.",
+ warnRebuild:h=>"⚠️ إعادة البناء طويلة ("+h+") — طوال هذه المدة مصفوفتك بلا حماية كاملة، وخطر عطل ثانٍ أو خطأ URE حقيقي. فكّر بأقراص أصغر أو تكافؤ مزدوج.",
+ good:(f,u)=>"✅ مصفوفة سليمة التكوين: "+u+" TB فعلية وتتحمل "+f+" عطلاً متزامناً. تذكّر: RAID حماية من عطل قرص، وليس نسخة احتياطية.",
+ th:["المستوى","سعة فعلية TB","كفاءة %","أعطال تُحتمل","كلفة/TB","إعادة بناء (ساعة)"],
+ logInit:"بدأ المخطّط — عدّل الإعدادات وستُسجَّل تغييراتك الحقيقية هنا.",
+ logChange:(k,v)=>"تغيّر "+k+" إلى "+v+" وأُعيد الحساب.",
+ logPreset:n=>"طُبّقت خطة جاهزة: "+n,logSave:"حُفظت خطتك في هذا المتصفح.",logLoad:"استرُجعت خطتك المحفوظة.",
+ logNoSave:"لا توجد خطة محفوظة بعد في هذا المتصفح.",logSaveFail:"تعذّر الحفظ في هذا المتصفح (التخزين محجوب أو ممتلئ).",warnUre:p=>"⚠️ احتمال مواجهة خطأ قراءة URE أثناء إعادة البناء مرتفع ("+p+"%) مع تكافؤ واحد فقط — قد يفشل إعادة البناء. فكّر بتكافؤ مزدوج (RAID 6/Z2) أو أقراص أصغر.",logExport:f=>"صُدّر "+f+".",logCopy:"نُسخ ملخص الخطة.",
+ logCopyFail:"تعذّر النسخ التلقائي في هذا المتصفح.",
+ askPh:"اسأل صابونة عن خطتك أو RAID…",send:"إرسال",
+ sabHello:"أهلاً! أنا صابونة AI 🔴 أشرح هذا المخطّط وأجيب عن أرقام خطتك الحالية محسوبة حياً. جرّب الأسئلة السريعة أو اكتب سؤالك.",
+ sabFail:"خادم صابونة غير متاح الآن، فلا أستطيع الإجابة عن الأسئلة العامة حالياً. أسئلة المشروع وخطتك أجيبها محلياً فوراً.",
+ quick:["ما هذا المشروع؟","كم سعتي الفعلية الآن؟","أي مستوى يناسبني؟","هل خطتي آمنة؟"]},
+en:{dir:"ltr",langBtn:"العربية",title:"RAID & Storage Planner",credit:"Programmer Mortada / المبرمج مرتضى",
+ sub:"Plan a real NAS or server array before you buy: usable capacity, fault tolerance, rebuild time, cost per usable TB and failure risk — all computed live from your numbers.",
+ dash:"Live dashboard",dashHint:"Real indicators computed instantly from your settings below — change any number and the dashboard, charts and event log update.",
+ cfg:"Array settings",cfgHint:"Enter your real or planned drives, with prices in the currency you select (the switcher changes the symbol only). Impossible layouts (like RAID 5 on two drives) show an explicit warning instead of fake numbers. Steps: 1 pick a preset or edit settings, 2 watch the dashboard, 3 compare levels and click a row to adopt it, 4 review risk, then save or export.",
+ level:"RAID / ZFS level",count:"Total drives",size:"Drive size (TB)",type:"Drive type",
+ price:"Price per drive",spare:"Hot spares",overhead:"Filesystem / ZFS reserve (%)",
+ rebuild:"Rebuild speed (MB/s)",afr:"Annual failure rate AFR (%)",watts:"Power per drive (Watt)",
+ kwh:"Price per kWh",currency:"Currency",
+ types:{hdd:"HDD spinning",ssd:"SSD SATA",nvme:"NVMe"},
+ levels:{"0":"RAID 0 — stripe, no protection","1":"RAID 1 — mirror","5":"RAID 5 — single parity","6":"RAID 6 — dual parity",
+  "10":"RAID 10 — striped mirrors","50":"RAID 50 — two RAID 5 groups","60":"RAID 60 — two RAID 6 groups",
+  "Z1":"RAIDZ1 (ZFS)","Z2":"RAIDZ2 (ZFS)","Z3":"RAIDZ3 (ZFS)"},
+ presets:[["🏠 Home NAS 4×4TB",{level:"5",count:4,size:4,type:"hdd",price:95,spare:0,overhead:3,rebuild:120,afr:1.5,watts:7,kwh:0.12,currency:"$"}],
+  ["📸 Photo archive 6×8TB",{level:"Z2",count:6,size:8,type:"hdd",price:170,spare:1,overhead:3,rebuild:120,afr:1.5,watts:7,kwh:0.12,currency:"$"}],
+  ["🏢 Office SSD 8×2TB",{level:"10",count:8,size:2,type:"ssd",price:150,spare:0,overhead:3,rebuild:400,afr:0.8,watts:3,kwh:0.12,currency:"$"}],
+  ["🎬 Media server 12×16TB",{level:"6",count:12,size:16,type:"hdd",price:280,spare:1,overhead:3,rebuild:120,afr:1.5,watts:7,kwh:0.12,currency:"$"}]],
+ save:"💾 Save my plan",load:"📂 Load saved",json:"⬇ JSON report",csv:"⬇ Comparison CSV",copy:"📋 Copy summary",
+ bays:"Drive bays",baysHint:"Every drive in your array and its role at the chosen level: data, parity (actually distributed across all drives in RAID 5/6 and ZFS; coloring shows the equivalent parity-drive count), mirror, or a hot spare waiting to rebuild automatically after a failure.",
+ roles:{data:"Data",parity:"Parity",mirror:"Mirror",spare:"Hot spare"},
+ compare:"All levels on the same drives",compareHint:"Same drive count and size at every possible level — click a row to adopt it. Faded rows are impossible with your current drive count.",
+ risk:"Risk & power",riskHint:"Engineering estimates with stated basis: probability of at least one drive failure per year from your AFR, unrecoverable read error (URE) risk during rebuild by drive type, and yearly electricity cost.",
+ log:"Event log",footer:"All computation runs in your browser and your data never leaves your device; only general Sabouna questions go to the Sabouna site. IOPS/speed figures are standard estimates scaled by level multipliers; capacity, cost and rebuild time are direct computations from your inputs.",
+ st:{usable:"Usable capacity",raw:"Total raw capacity",eff:"Storage efficiency",fault:"Simultaneous failures survived",
+  cost:"Total drive cost",perTB:"Cost per usable TB",rebuild:"Single-drive rebuild time",rIops:"Est. random read",
+  wIops:"Est. random write",seqR:"Est. sequential read",seqW:"Est. sequential write",drives:"Array / spare drives"},
+ riskSt:{pYear:"P(≥1 failure in a year)",ure:"P(encountering a URE in rebuild; dual parity corrects it)",watts:"Total power draw",kwh:"Energy per year",pcost:"Electricity cost / year",parity:"Parity/mirror drives"},
+ units:{tb:"TB",h:"h",d:"d",iops:"IOPS",mbs:"MB/s",w:"W",kwh:"kWh/yr"},
+ invalid:(lv,n,min)=>"⚠️ Level "+lv+" is impossible with "+n+" array drives (needs at least "+min+(lv==="10"?" and an even count":"")+") — the dashboard honestly shows zero instead of fake numbers. Add drives or pick another level.",
+ warnNoProtect:"⚠️ RAID 0 has no protection: one failed drive loses the whole array. Fine for temporary speed, never for data without a backup.",
+ warnRebuild:h=>"⚠️ Long rebuild ("+h+") — throughout it your array lacks full protection, and a second failure or URE is a real risk. Consider smaller drives or dual parity.",
+ good:(f,u)=>"✅ Valid array: "+u+" usable TB surviving "+f+" simultaneous failure(s). Remember: RAID protects against drive failure, it is not a backup.",
+ th:["Level","Usable TB","Efficiency %","Failures survived","Cost/TB","Rebuild (h)"],
+ logInit:"Planner started — change settings and your real changes will be logged here.",
+ logChange:(k,v)=>k+" changed to "+v+"; recomputed.",
+ logPreset:n=>"Applied preset plan: "+n,logSave:"Your plan was saved in this browser.",logLoad:"Your saved plan was restored.",
+ logNoSave:"No saved plan in this browser yet.",logSaveFail:"Saving failed in this browser (storage blocked or full).",warnUre:p=>"⚠️ High chance of encountering a URE during rebuild ("+p+"%) with single parity — the rebuild itself may fail. Consider dual parity (RAID 6/Z2) or smaller drives.",logExport:f=>"Exported "+f+".",logCopy:"Plan summary copied.",
+ logCopyFail:"Automatic copy is unavailable in this browser.",
+ askPh:"Ask Sabouna about your plan or RAID…",send:"Send",
+ sabHello:"Hi! I'm Sabouna AI 🔴 I explain this planner and answer questions about your current plan, computed live. Try the quick questions or type your own.",
+ sabFail:"Sabouna's server is unreachable right now, so I can't answer general questions at the moment. Project and plan questions I answer locally instantly.",
+ quick:["What is this project?","What is my usable capacity now?","Which level suits me?","Is my plan safe?"]}
+};
+let lang="ar";
+let S={level:"6",count:6,size:8,type:"hdd",price:170,spare:1,overhead:3,rebuild:120,afr:1.5,watts:7,kwh:0.12,currency:"$"};
+let R=compute(S);
+const $=id=>document.getElementById(id);
+const fmt=(x,d=1)=>Number(x).toLocaleString(lang==="ar"?"ar-EG":"en-US",{maximumFractionDigits:d,minimumFractionDigits:0});
+const money=x=>S.currency+fmt(x,x>=1000?0:2);
+function dur(h){const t=I18N[lang];if(h<=0)return"—";if(h<1)return fmt(Math.max(1,Math.round(h*60)),0)+" "+(lang==="ar"?"دقيقة":"min");if(h<48)return fmt(h,1)+" "+t.units.h;return fmt(h/24,1)+" "+t.units.d+" ("+fmt(h,0)+" "+t.units.h+")";}
+function pctFmt(x,d){return (x>0&&x<Math.pow(10,-d))?"<"+fmt(Math.pow(10,-d),d):fmt(x,d);}
+function logEv(msg){const el=$("log"),d=document.createElement("div");
+ d.innerHTML="<b>"+new Date().toLocaleTimeString(lang==="ar"?"ar-EG":"en-US")+"</b> — ";d.appendChild(document.createTextNode(msg));
+ el.prepend(d);while(el.children.length>40)el.lastChild.remove();}
+function stat(k,v,u,pct){return '<div class="stat"><div class="k">'+k+'</div><div class="v">'+v+(u?' <span class="u">'+u+'</span>':"")+"</div>"+
+ (pct!==undefined?'<div class="bar"><i style="width:'+Math.max(0,Math.min(100,pct))+'%"></i></div>':"")+"</div>";}
+function roles(){ /* role per physical drive */
+ const out=[],n=R.n;
+ if(!R.ok){for(let i=0;i<S.count;i++)out.push(i<n?"data":"spare");return out;}
+ const p=R.parityDrives;
+ for(let i=0;i<n;i++){
+   if(S.level==="1")out.push(i===0?"data":"mirror");
+   else if(S.level==="10")out.push(i%2?"mirror":"data");
+   else if(i>=n-p&&p>0)out.push("parity");
+   else out.push("data");
+ }
+ for(let i=0;i<S.spare;i++)out.push("spare");
+ return out;
+}
+function render(){
+ const t=I18N[lang];R=compute(S);
+ document.documentElement.lang=lang;document.documentElement.dir=t.dir;
+ $("langBtn").textContent=t.langBtn;$("tTitle").textContent=t.title;$("tSub").textContent=t.sub;$("tCredit").textContent=t.credit;
+ $("tDash").textContent=t.dash;$("tDashHint").textContent=t.dashHint;$("tCfg").textContent=t.cfg;$("tCfgHint").textContent=t.cfgHint;
+ $("lLevel").textContent=t.level;$("lCount").textContent=t.count;$("lSize").textContent=t.size;$("lType").textContent=t.type;
+ $("lPrice").textContent=t.price;$("lSpare").textContent=t.spare;$("lOverhead").textContent=t.overhead;$("lRebuild").textContent=t.rebuild;
+ $("lAfr").textContent=t.afr;$("lWatts").textContent=t.watts;$("lKwh").textContent=t.kwh;$("lCurrency").textContent=t.currency;
+ $("btnSave").textContent=t.save;$("btnLoad").textContent=t.load;$("btnJson").textContent=t.json;$("btnCsv").textContent=t.csv;$("btnCopy").textContent=t.copy;
+ $("tBays").textContent=t.bays;$("tBaysHint").textContent=t.baysHint;$("tCompare").textContent=t.compare;$("tCompareHint").textContent=t.compareHint;
+ $("tRisk").textContent=t.risk;$("tRiskHint").textContent=t.riskHint;$("tLog").textContent=t.log;$("tFooter").textContent=t.footer+" — "+t.credit;
+ $("sabInput").setAttribute("aria-label",t.askPh);$("rgCount").setAttribute("aria-label",t.count);$("sabClose").setAttribute("aria-label",lang==="ar"?"إغلاق":"Close");
+ /* selects keep values */
+ const lv=$("inLevel");lv.innerHTML=Object.keys(LEVELS).map(k=>'<option value="'+k+'">'+t.levels[k]+"</option>").join("");lv.value=S.level;
+ const ty=$("inType");ty.innerHTML=Object.keys(TYPES).map(k=>'<option value="'+k+'">'+t.types[k]+"</option>").join("");ty.value=S.type;
+ $("inCurrency").value=S.currency;
+ [["inCount",S.count],["rgCount",S.count],["inSize",S.size],["inPrice",S.price],["inSpare",S.spare],
+  ["inOverhead",S.overhead],["inRebuild",S.rebuild],["inAfr",S.afr],["inWatts",S.watts],["inKwh",S.kwh]
+ ].forEach(([id,v])=>{if(document.activeElement!==$(id))$(id).value=v;});
+ $("presets").innerHTML="";t.presets.forEach(([name,p])=>{const b=document.createElement("button");
+  b.className="btn ghost small";b.type="button";b.textContent=name;
+  b.onclick=()=>{Object.assign(S,p);render();logEv(t.logPreset(name));};$("presets").appendChild(b);});
+ /* dashboard */
+ $("dash").innerHTML=
+  stat(t.st.usable,fmt(R.usableTB,2),t.units.tb,R.eff)+
+  stat(t.st.raw,fmt(R.raw,1),t.units.tb)+
+  stat(t.st.eff,fmt(R.eff,1),"%",R.eff)+
+  stat(t.st.fault,fmt(R.fault,0),"",R.fault*33)+
+  stat(t.st.cost,money(R.cost),"")+
+  stat(t.st.perTB,R.usableTB>0?money(R.costPerTB):"—","")+
+  stat(t.st.rebuild,dur(R.rebuildH),"",Math.min(100,R.rebuildH/2))+
+  stat(t.st.drives,fmt(Math.max(R.n,0),0)+" / "+fmt(S.spare,0),"")+
+  stat(t.st.rIops,fmt(R.rIops,0),t.units.iops)+
+  stat(t.st.wIops,fmt(R.wIops,0),t.units.iops)+
+  stat(t.st.seqR,fmt(R.seqR,0),t.units.mbs)+
+  stat(t.st.seqW,fmt(R.seqW,0),t.units.mbs);
+ /* alert */
+ const ab=$("alertBox");
+ if(!R.ok){ab.className="alert show bad";ab.textContent=t.invalid(S.level,Math.max(R.n,0),LEVELS[S.level].min);}
+ else if(S.level==="0"){ab.className="alert show warn";ab.textContent=t.warnNoProtect;}
+ else if(R.fault===1&&R.ureRisk>50){ab.className="alert show warn";ab.textContent=t.warnUre(fmt(R.ureRisk,1));}
+ else if(R.rebuildH>48){ab.className="alert show warn";ab.textContent=t.warnRebuild(dur(R.rebuildH));}
+ else{ab.className="alert show good";ab.textContent=t.good(fmt(R.fault,0),fmt(R.usableTB,2));}
+ /* bays */
+ const rs=roles();
+ $("bays").innerHTML=rs.map((r,i)=>'<div class="bay '+r+'"><div class="disc"></div><div class="role">'+t.roles[r]+
+  '</div><div class="cap">#'+fmt(i+1,0)+" · "+fmt(S.size,1)+" TB</div></div>").join("");
+ $("legend").innerHTML=[["#38e1c6","data"],["#ffb648","parity"],["#7c6cff","mirror"],["#9fb0d0","spare"]]
+  .map(([c,k])=>'<span><span class="dot" style="background:'+c+'"></span>'+t.roles[k]+"</span>").join("");
+ /* compare table + chart data */
+ const rows=Object.keys(LEVELS).map(k=>{const c=compute(Object.assign({},S,{level:k}));return{k,c};});
+ $("cmpTable").innerHTML="<tr>"+t.th.map(h=>"<th>"+h+"</th>").join("")+"</tr>"+rows.map(({k,c})=>
+  '<tr class="row'+(k===S.level?" sel":"")+(c.ok?"":" invalid")+'" data-lv="'+k+'"'+(c.ok?' tabindex="0" role="button" aria-pressed="'+(k===S.level)+'"':"")+'><td>'+t.levels[k]+"</td><td>"+
+  (c.ok?fmt(c.usableTB,2):"—")+"</td><td>"+(c.ok?fmt(c.eff,1):"—")+"</td><td>"+(c.ok?fmt(c.fault,0):"—")+"</td><td>"+
+  (c.ok&&c.usableTB>0?money(c.costPerTB):"—")+"</td><td>"+(c.ok&&c.rebuildH>0?dur(c.rebuildH):"—")+"</td></tr>").join("");
+ document.querySelectorAll("#cmpTable tr.row").forEach(tr=>{const pick=()=>{if(tr.classList.contains("invalid"))return;
+   S.level=tr.dataset.lv;render();logEv(I18N[lang].logChange(I18N[lang].level,tr.dataset.lv));};
+  tr.onclick=pick;tr.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}};});
+ drawChart(rows);
+ /* risk */
+ $("riskDash").innerHTML=
+  stat(t.riskSt.pYear,pctFmt(R.pOneYear,1),"%",R.pOneYear)+
+  stat(t.riskSt.ure,R.ok&&S.level!=="0"?pctFmt(R.ureRisk,2):"—","%",R.ureRisk)+
+  stat(t.riskSt.parity,fmt(R.parityDrives,0),"")+
+  stat(t.riskSt.watts,fmt(R.watts,1),t.units.w)+
+  stat(t.riskSt.kwh,fmt(R.kwhYear,0),t.units.kwh)+
+  stat(t.riskSt.pcost,money(R.powerCost),"");
+ $("sabInput").placeholder=t.askPh;$("sabSend").textContent=t.send;
+ $("sabQuick").innerHTML="";t.quick.forEach(q=>{const b=document.createElement("button");b.type="button";b.textContent=q;
+  b.onclick=()=>askSab(q);$("sabQuick").appendChild(b);});
+}
+function drawChart(rows){
+ const cv=$("chart");const cssW=cv.clientWidth||1060;
+ if(cv.width!==cssW){cv.width=cssW;cv.height=Math.max(240,Math.round(cssW*0.34));}
+ const x=cv.getContext("2d"),W=cv.width,H=cv.height;
+ x.clearRect(0,0,W,H);
+ const ok=rows.filter(r=>r.c.ok),max=Math.max(0.01,...ok.map(r=>r.c.usableTB));
+ const bw=W/rows.length,base=H-46,top=34;
+ x.strokeStyle="rgba(255,255,255,.18)";x.beginPath();x.moveTo(8,base);x.lineTo(W-8,base);x.stroke();
+ rows.forEach((r,i)=>{
+  const cx=i*bw+bw/2,h=r.c.ok?(r.c.usableTB/max)*(base-top):6;
+  const g=x.createLinearGradient(0,base-h,0,base);
+  if(r.k===S.level){g.addColorStop(0,"#38e1c6");g.addColorStop(1,"#7c6cff");}
+  else{g.addColorStop(0,"rgba(124,108,255,.75)");g.addColorStop(1,"rgba(79,140,255,.45)");}
+  x.fillStyle=r.c.ok?g:"rgba(255,255,255,.12)";
+  const w=Math.min(64,bw*0.58);
+  if(x.roundRect){x.beginPath();x.roundRect(cx-w/2,base-h,w,h,7);x.fill();}else x.fillRect(cx-w/2,base-h,w,h);
+  x.fillStyle="#eef2ff";x.font="bold 15px sans-serif";x.textAlign="center";
+  x.fillText(r.c.ok?fmt(r.c.usableTB,r.c.usableTB<1?2:1):"✕",cx,base-h-9);
+  x.fillStyle="#9fb0d0";x.font="13px sans-serif";x.fillText(r.k,cx,base+22);
+ });
+}
+/* inputs */
+function bindNum(id,key,labelKey,min,max,isInt){
+ $(id).addEventListener("input",e=>{let v=parseFloat(e.target.value);if(!isFinite(v))return;
+  v=Math.max(min,Math.min(max,v));if(isInt)v=Math.round(v);S[key]=v;normalize();render();});
+ $(id).addEventListener("change",e=>{normalize();e.target.value=S[key];render();
+  logEv(I18N[lang].logChange(I18N[lang][labelKey],fmt(S[key],2)));});
+}
+function normalize(){
+ S.count=Math.max(1,Math.min(60,Math.round(S.count)||1));
+ S.spare=Math.max(0,Math.min(10,S.count>1?S.count-1:0,Math.round(S.spare)||0));
+}
+bindNum("inCount","count","count",1,60,true);bindNum("rgCount","count","count",1,60,true);
+bindNum("inSize","size","size",0.1,40);bindNum("inPrice","price","price",0,10000000);
+bindNum("inSpare","spare","spare",0,10,true);bindNum("inOverhead","overhead","overhead",0,50);
+bindNum("inRebuild","rebuild","rebuild",1,5000);bindNum("inAfr","afr","afr",0,50);
+bindNum("inWatts","watts","watts",0,100);bindNum("inKwh","kwh","kwh",0,1000);
+$("inLevel").addEventListener("change",e=>{S.level=e.target.value;render();logEv(I18N[lang].logChange(I18N[lang].level,e.target.value));});
+$("inType").addEventListener("change",e=>{S.type=e.target.value;render();logEv(I18N[lang].logChange(I18N[lang].type,I18N[lang].types[S.type]));});
+$("inCurrency").addEventListener("change",e=>{S.currency=e.target.value;render();logEv(I18N[lang].logChange(I18N[lang].currency,e.target.value));});
+$("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";$("log").innerHTML="";$("sabMsgs").innerHTML="";sabOpened=false;render();logEv(I18N[lang].logInit);};
+function download(name,content,type){const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+$("btnSave").onclick=()=>{try{localStorage.setItem("raidPlannerPlan",JSON.stringify(S));logEv(I18N[lang].logSave);}catch(e){logEv(I18N[lang].logSaveFail);}};
+$("btnLoad").onclick=()=>{try{const p=JSON.parse(localStorage.getItem("raidPlannerPlan"));
+ if(p&&Object.prototype.hasOwnProperty.call(LEVELS,p.level)){
+  const num=(v,lo,hi,def)=>{v=parseFloat(v);return isFinite(v)?Math.max(lo,Math.min(hi,v)):def;};
+  S={level:p.level,count:num(p.count,1,60,6),size:num(p.size,0.1,40,8),
+   type:Object.prototype.hasOwnProperty.call(TYPES,p.type)?p.type:"hdd",
+   price:num(p.price,0,10000000,170),spare:num(p.spare,0,10,0),overhead:num(p.overhead,0,50,3),
+   rebuild:num(p.rebuild,1,5000,120),afr:num(p.afr,0,50,1.5),watts:num(p.watts,0,100,7),
+   kwh:num(p.kwh,0,1000,0.12),currency:["$","€","د.ع"].includes(p.currency)?p.currency:"$"};
+  normalize();render();logEv(I18N[lang].logLoad);}else logEv(I18N[lang].logNoSave);}
+ catch(e){logEv(I18N[lang].logNoSave);}};
+$("btnJson").onclick=()=>{download("raid-plan.json",JSON.stringify({by:"Programmer Mortada / المبرمج مرتضى",settings:S,result:R},null,2),"application/json");logEv(I18N[lang].logExport("JSON"));};
+$("btnCsv").onclick=()=>{const rows=Object.keys(LEVELS).map(k=>{const c=compute(Object.assign({},S,{level:k}));
+ return[k,c.ok?c.usableTB.toFixed(2):"",c.ok?c.eff.toFixed(1):"",c.ok?c.fault:"",c.ok&&c.usableTB>0?c.costPerTB.toFixed(2):"",c.ok&&c.rebuildH>0?c.rebuildH.toFixed(1):"",S.currency].join(",");});
+ download("raid-compare.csv","level,usableTB,efficiencyPct,failuresSurvived,costPerTB,rebuildHours,currency\n"+rows.join("\n"),"text/csv");logEv(I18N[lang].logExport("CSV"));};
+$("btnCopy").onclick=async()=>{const t=I18N[lang];
+ const txt=(R.ok?"":(lang==="ar"?"⚠️ تكوين مستحيل — ":"⚠️ Impossible layout — "))+t.title+" — "+t.levels[S.level]+" · "+S.count+"×"+S.size+"TB · "+t.st.usable+": "+fmt(R.usableTB,2)+" TB · "+
+  t.st.fault+": "+R.fault+" · "+t.st.perTB+": "+(R.usableTB>0?money(R.costPerTB):"—")+" · "+t.credit;
+ try{await navigator.clipboard.writeText(txt);logEv(t.logCopy);}catch(e){logEv(t.logCopyFail);}};
+/* ===== Sabouna AI ===== */
+const SAB_URL="https://sabouna-ai-production.up.railway.app/api/assistant/chat";
+let sabHistory=[],sabOpened=false;
+function sabMsg(text,who){const d=document.createElement("div");d.className="msg "+who;d.textContent=text;
+ $("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=1e9;return d;}
+$("sabBtn").onclick=()=>{const p=$("sabPanel"),open=p.classList.toggle("open");
+ $("sabBtn").setAttribute("aria-expanded",open);
+ if(open&&!sabOpened){sabOpened=true;sabMsg(I18N[lang].sabHello,"bot");}
+ if(open)$("sabInput").focus();};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sabPanel").classList.contains("open")){
+ $("sabPanel").classList.remove("open");$("sabBtn").setAttribute("aria-expanded","false");$("sabBtn").focus();}});
+$("sabClose").onclick=()=>{$("sabPanel").classList.remove("open");$("sabBtn").setAttribute("aria-expanded","false");};
+document.addEventListener("pointermove",e=>{
+ const b=$("sabBtn").getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
+ const dx=e.clientX-cx,dy=e.clientY-cy,d=Math.max(1,Math.hypot(dx,dy));
+ const mx=dx/d*3.4,my=dy/d*3.4;
+ document.querySelectorAll(".pupil").forEach(p=>p.style.transform="translate("+mx+"px,"+my+"px)");});
+function localAnswer(q){
+ const s=q.toLowerCase(),ar=lang==="ar",has=(...w)=>w.some(x=>s.includes(x));
+ if(has("صابونة","sabouna","من صنعك","من طورك","ما اسمك","من أنت","من انت","who made","who developed","who are you","your name"))
+  return ar?"أنا صابونة AI 🔴 مساعد هذا المشروع، صنّعني المبرمج مرتضى. أجيب عن أسئلة المشروع وخطتك محلياً من حسابات حية، والأسئلة العامة أرسلها إلى موقع صابونة."
+           :"I'm Sabouna AI 🔴, this project's assistant, made by Programmer Mortada. I answer project and plan questions locally from live computations, and send general questions to the Sabouna site.";
+ if(has("ما هذا المشروع","شنو هذا المشروع","what is this project","عن هذا المشروع","about this project"))
+  return ar?"هذا مخطّط RAID والتخزين من المبرمج مرتضى: تدخل عدد أقراصك وحجمها ونوعها وسعرها، فيحسب فوراً السعة الفعلية وكفاءة التخزين وتحمّل الأعطال وزمن إعادة البناء والكلفة لكل TB ومخاطر الفشل، ويقارن كل مستويات RAID وZFS على نفس الأقراص."
+           :"This is the RAID & Storage Planner by Programmer Mortada: enter your drive count, size, type and price, and it instantly computes usable capacity, efficiency, fault tolerance, rebuild time, cost per TB and failure risk, comparing every RAID/ZFS level on the same drives.";
+ if(has("سعتي","السعة","كم عندي","capacity","usable","how much")){
+  if(!R.ok)return ar?"تكوينك الحالي مستحيل بهذا العدد من الأقراص، فلا سعة فعلية بعد — زد الأقراص أو اختر مستوى آخر وستحسبها لك فوراً.":"Your current layout is impossible with this drive count, so there is no usable capacity yet — add drives or pick another level and I will compute it instantly.";
+  return ar?("خطتك الحالية: "+I18N.ar.levels[S.level]+" بـ"+S.count+" قرص × "+S.size+"TB. السعة الخام "+fmt(R.raw,1)+"TB والفعلية "+fmt(R.usableTB,2)+"TB بكفاءة "+fmt(R.eff,1)+"%، وتتحمل "+R.fault+" عطلاً متزامناً.")
+           :("Your current plan: "+I18N.en.levels[S.level]+" with "+S.count+" × "+S.size+"TB drives. Raw "+fmt(R.raw,1)+"TB, usable "+fmt(R.usableTB,2)+"TB at "+fmt(R.eff,1)+"% efficiency, surviving "+R.fault+" simultaneous failure(s).");}
+ if(has("هل خطتي آمنة","أمان خطتي","مخاطر خطتي","is my plan safe","my plan safe","plan risk")){
+  if(!R.ok)return ar?"خطتك الحالية تكوين مستحيل أصلاً، فلا أمان يُقاس — صحّح عدد الأقراص أو المستوى أولاً.":"Your current plan is an impossible layout, so there is no safety to measure — fix the drive count or level first.";
+  if(S.level==="0")return ar?"لا، RAID 0 بلا أي حماية: عطل قرص واحد يفقد المصفوفة كلها ولا توجد إعادة بناء.":"No — RAID 0 has no protection: one failed drive loses the whole array and there is no rebuild.";
+  return ar?("أمان خطتك: تتحمل "+R.fault+" عطلاً متزامناً، احتمال عطل قرص واحد على الأقل خلال سنة "+fmt(R.pOneYear,1)+"%، إعادة البناء تستغرق "+dur(R.rebuildH)+" واحتمال مواجهة خطأ URE خلالها "+fmt(R.ureRisk,2)+"%. وتذكّر: RAID ليس نسخة احتياطية.")
+           :("Your plan's safety: survives "+R.fault+" simultaneous failure(s), P(at least one failure in a year) is "+fmt(R.pOneYear,1)+"%, rebuild takes "+dur(R.rebuildH)+" with "+fmt(R.ureRisk,2)+"% chance of encountering a URE during it. Remember: RAID is not a backup.");}
+ if(has("يناسبني","أي مستوى","اي مستوى","which level","recommend","أختار","اختار"))
+  return ar?"قاعدة عملية: 4 أقراص أو أقل RAID 5/Z1 للبيت، 6 أقراص فأكثر RAID 6/Z2 لأمان أعلى، RAID 10 للأداء وقواعد البيانات، وRAID 0 للسرعة المؤقتة فقط. قارن صفوف جدول المقارنة على أقراصك واضغط الصف لاعتماده — أرقامك الحالية: فعلية "+fmt(R.usableTB,2)+"TB بكلفة "+(R.usableTB>0?money(R.costPerTB):"—")+" لكل TB."
+           :"Rule of thumb: 4 drives or fewer → RAID 5/Z1 at home; 6+ drives → RAID 6/Z2 for safety; RAID 10 for performance/databases; RAID 0 only for temporary speed. Compare the table rows on your drives and click one to adopt it — currently "+fmt(R.usableTB,2)+" usable TB at "+(R.usableTB>0?money(R.costPerTB):"—")+" per TB.";
+ if(has("كيف أستخدم","شلون أستخدم","كيف استخدم","how do i use","how to use this"))
+  return ar?"اختر خطة جاهزة أو عدّل الإعدادات: المستوى، عدد الأقراص وحجمها ونوعها وسعرها والاحتياطي. لوحة التحكم وخانات الأقراص وجدول المقارنة والمخاطر تتحدث فوراً. احفظ خطتك أو صدّر تقرير JSON/CSV أو انسخ الملخص من أزرار الإعدادات."
+           :"Pick a preset or edit the settings: level, drive count/size/type/price and spares. The dashboard, drive bays, comparison table and risk panel update instantly. Save your plan or export a JSON/CSV report or copy the summary from the settings buttons.";
+ if(has("كلفة خطتي","سعر القرص","كلفة الأقراص","cost of my","my plan cost","كهرباء خطتي"))
+  return ar?("كلفة أقراصك "+money(R.cost)+"، أي "+(R.usableTB>0?money(R.costPerTB):"—")+" لكل TB فعلي، والكهرباء "+fmt(R.kwhYear,0)+" kWh سنوياً بكلفة "+money(R.powerCost)+".")
+           :("Your drives cost "+money(R.cost)+", i.e. "+(R.usableTB>0?money(R.costPerTB):"—")+" per usable TB, and electricity is "+fmt(R.kwhYear,0)+" kWh/year costing "+money(R.powerCost)+".");
+ if(has("إعادة بناء","اعادة بناء","rebuild")){
+  if(!R.ok||S.level==="0")return ar?"لا توجد إعادة بناء في تكوينك الحالي (مستحيل أو RAID 0 بلا حماية) — اختر مستوى محمياً صالحاً أولاً.":"There is no rebuild in your current layout (impossible or unprotected RAID 0) — pick a valid protected level first.";
+  return ar?("إعادة بناء قرص "+S.size+"TB بسرعة "+S.rebuild+" MB/s تستغرق "+dur(R.rebuildH)+". خلالها المصفوفة بلا حماية كاملة، لذلك الأقراص الكبيرة جداً تفضّل التكافؤ المزدوج (RAID 6/Z2).")
+           :("Rebuilding a "+S.size+"TB drive at "+S.rebuild+" MB/s takes "+dur(R.rebuildH)+". During it the array lacks full protection, which is why very large drives favor dual parity (RAID 6/Z2).");}
+ return null;
+}
+async function askSab(q){
+ q=(q||"").trim();if(!q)return;
+ if(!$("sabPanel").classList.contains("open"))$("sabBtn").click();
+ sabMsg(q,"me");$("sabInput").value="";
+ const local=localAnswer(q);
+ if(local){sabMsg(local,"bot");return;} /* local plan answers never enter server history */
+ const think=sabMsg(lang==="ar"?"صابونة تفكّر…":"Sabouna is thinking…","bot think");
+ try{
+  const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),20000);
+  const res=await fetch(SAB_URL,{method:"POST",headers:{"Content-Type":"application/json"},signal:ctl.signal,
+   body:JSON.stringify({message:q,project:"RAID & Storage Planner",lang:lang,history:sabHistory.slice(-10)})});
+  clearTimeout(timer);
+  const data=await res.json().catch(()=>({}));
+  think.remove();
+  if(res.ok&&data.reply){sabMsg(data.reply,"bot");sabHistory.push({role:"user",content:q},{role:"assistant",content:data.reply});}
+  else sabMsg(data.error||I18N[lang].sabFail,"bot");
+ }catch(e){think.remove();sabMsg(I18N[lang].sabFail,"bot");}
+}
+$("sabSend").onclick=()=>askSab($("sabInput").value);
+$("sabInput").addEventListener("keydown",e=>{if(e.key==="Enter")askSab($("sabInput").value);});
+render();logEv(I18N[lang].logInit);
+</script>
+</body>
+</html>
