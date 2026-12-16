@@ -1,3 +1,17 @@
+<!-- discoverability-v1 -->
+<div align="center">
+
+<img src="assets/banner.svg" alt="RAID & Storage Planner | مخطّط RAID والتخزين" width="100%"/>
+
+[![Live Demo](https://img.shields.io/badge/▶_Live_Demo-Open_Now-e11d2e?style=for-the-badge)](https://murtaza-omr.github.io/raid-storage-planner/)
+[![GitHub Stars](https://img.shields.io/github/stars/Murtaza-omr/raid-storage-planner?style=for-the-badge&color=yellow)](https://github.com/Murtaza-omr/raid-storage-planner/stargazers)
+[![Last Commit](https://img.shields.io/github/last-commit/Murtaza-omr/raid-storage-planner?style=for-the-badge)](https://github.com/Murtaza-omr/raid-storage-planner/commits)
+[![Arabic / English](https://img.shields.io/badge/Arabic_%2F_English-bilingual-green?style=for-the-badge)](https://murtaza-omr.github.io/raid-storage-planner/)
+
+### ▶️ [جرّبه الآن مباشرة | Try the Live Demo](https://murtaza-omr.github.io/raid-storage-planner/)
+
+</div>
+
 # مخطّط RAID والتخزين | RAID & Storage Planner
 
 **المبرمج مرتضى / Programmer Mortada**
@@ -32,3 +46,14 @@ https://murtaza-omr.github.io/raid-storage-planner/
 
 ---
 المبرمج مرتضى / Programmer Mortada
+
+---
+
+## 🔎 كلمات بحث | Keywords
+
+**English:** RAID calculator, storage planner, NAS capacity, RAID 5 6 10, ZFS RAIDZ, rebuild time, cost per TB, Arabic RTL, bilingual web app, real dashboard, Sabouna AI assistant, Programmer Mortada.
+
+**بالعربي:** حاسبة RAID، مخطط تخزين، سعة NAS، زمن إعادة بناء، كلفة لكل تيرابايت، تطبيق ويب عربي إنجليزي، لوحة تحكم حقيقية، مساعد صابونة AI، المبرمج مرتضى.
+
+**Topics:** `raid · storage · nas · zfs · calculator · homelab · arabic`
+
