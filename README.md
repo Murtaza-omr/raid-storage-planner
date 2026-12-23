@@ -14,7 +14,7 @@
 
 # مخطّط RAID والتخزين | RAID & Storage Planner
 
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**
 
 ## الوصف
 أداة حقيقية لتخطيط مصفوفة تخزين NAS أو سيرفر قبل الشراء — من نوع حاسبات RAID المنتشرة في أمريكا وأوروبا والناذرة بالعربية. تدخل عدد الأقراص وحجمها ونوعها وسعرها والأقراص الاحتياطية، فتحسب فوراً: السعة القابلة للاستخدام، كفاءة التخزين، الأعطال المتزامنة المحتملة، زمن إعادة البناء، الكلفة لكل تيرابايت فعلي، احتمال عطل سنوي من AFR، احتمال مواجهة خطأ قراءة URE أثناء إعادة البناء، وكلفة الكهرباء السنوية. تقارن كل مستويات RAID 0/1/5/6/10/50/60 وRAIDZ1/2/3 على نفس الأقراص، مع خانات أقراص مرئية بأدوارها، ولوحة تحكم حية، ومساعد صابونة AI، وحفظ/تصدير للخطة. كل الحسابات في المتصفح؛ الحالات المستحيلة تظهر كتحذير صريح بدل أرقام وهمية.
@@ -45,15 +45,15 @@ https://murtaza-omr.github.io/raid-storage-planner/
 6. Ask Sabouna AI (the red ball) about your plan — it answers from your live numbers.
 
 ---
-المبرمج مرتضى / Programmer Mortada
+المطور مرتضى / Developer Mortada
 
 ---
 
 ## 🔎 كلمات بحث | Keywords
 
-**English:** RAID calculator, storage planner, NAS capacity, RAID 5 6 10, ZFS RAIDZ, rebuild time, cost per TB, Arabic RTL, bilingual web app, real dashboard, Sabouna AI assistant, Programmer Mortada.
+**English:** RAID calculator, storage planner, NAS capacity, RAID 5 6 10, ZFS RAIDZ, rebuild time, cost per TB, Arabic RTL, bilingual web app, real dashboard, Sabouna AI assistant, Developer Mortada.
 
-**بالعربي:** حاسبة RAID، مخطط تخزين، سعة NAS، زمن إعادة بناء، كلفة لكل تيرابايت، تطبيق ويب عربي إنجليزي، لوحة تحكم حقيقية، مساعد صابونة AI، المبرمج مرتضى.
+**بالعربي:** حاسبة RAID، مخطط تخزين، سعة NAS، زمن إعادة بناء، كلفة لكل تيرابايت، تطبيق ويب عربي إنجليزي، لوحة تحكم حقيقية، مساعد صابونة AI، المطور مرتضى.
 
 **Topics:** `raid · storage · nas · zfs · calculator · homelab · arabic`
 

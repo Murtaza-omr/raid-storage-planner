@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مخطّط RAID والتخزين | RAID &amp; Storage Planner — المبرمج مرتضى</title>
-<meta name="description" content="Real RAID / ZFS storage planner: usable capacity, fault tolerance, rebuild time, cost per TB and failure risk, computed live in your browser. By Programmer Mortada.">
+<title>مخطّط RAID والتخزين | RAID &amp; Storage Planner — المطور مرتضى</title>
+<meta name="description" content="Real RAID / ZFS storage planner: usable capacity, fault tolerance, rebuild time, cost per TB and failure risk, computed live in your browser. By Developer Mortada.">
 <style>
 :root{--bg:#070b16;--panel:rgba(255,255,255,.055);--panel2:rgba(255,255,255,.09);--line:rgba(255,255,255,.13);
 --txt:#eef2ff;--mut:#9fb0d0;--acc:#38e1c6;--acc2:#7c6cff;--warn:#ffb648;--bad:#ff5d73;--good:#3ddc84;--rad:18px}
@@ -245,7 +245,7 @@ function compute(s){
   rebuildH,ureRisk,pOneYear,watts,kwhYear,powerCost};
 }
 const I18N={
-ar:{dir:"rtl",langBtn:"English",title:"مخطّط RAID والتخزين",credit:"المبرمج مرتضى / Programmer Mortada",
+ar:{dir:"rtl",langBtn:"English",title:"مخطّط RAID والتخزين",credit:"المطور مرتضى / Developer Mortada",
  sub:"خطّط مصفوفة تخزين NAS أو سيرفر حقيقية قبل الشراء: السعة الفعلية، تحمّل الأعطال، زمن إعادة البناء، الكلفة لكل تيرابايت ومخاطر الفشل — كلها محسوبة حياً من أرقامك.",
  dash:"لوحة التحكم الحية",dashHint:"مؤشرات حقيقية محسوبة فوراً من إعداداتك بالأسفل — غيّر أي رقم وتتحدث اللوحة والرسوم وسجل الأحداث.",
  cfg:"إعدادات المصفوفة",cfgHint:"أدخل أقراصك الحقيقية أو المخطط شراؤها، والأسعار بالعملة التي تختارها (المبدّل يغيّر الرمز فقط). الحالات المستحيلة (مثل RAID 5 بقرصين) تظهر كتحذير صريح ولا تُحسب كأنها تعمل. الخطوات: ١ اختر خطة جاهزة أو عدّل الإعدادات ٢ راقب لوحة التحكم ٣ قارن المستويات واضغط صفاً لاعتماده ٤ راجع المخاطر ثم احفظ أو صدّر.",
@@ -286,7 +286,7 @@ ar:{dir:"rtl",langBtn:"English",title:"مخطّط RAID والتخزين",credit:
  sabHello:"أهلاً! أنا صابونة AI 🔴 أشرح هذا المخطّط وأجيب عن أرقام خطتك الحالية محسوبة حياً. جرّب الأسئلة السريعة أو اكتب سؤالك.",
  sabFail:"خادم صابونة غير متاح الآن، فلا أستطيع الإجابة عن الأسئلة العامة حالياً. أسئلة المشروع وخطتك أجيبها محلياً فوراً.",
  quick:["ما هذا المشروع؟","كم سعتي الفعلية الآن؟","أي مستوى يناسبني؟","هل خطتي آمنة؟"]},
-en:{dir:"ltr",langBtn:"العربية",title:"RAID & Storage Planner",credit:"Programmer Mortada / المبرمج مرتضى",
+en:{dir:"ltr",langBtn:"العربية",title:"RAID & Storage Planner",credit:"Developer Mortada / المطور مرتضى",
  sub:"Plan a real NAS or server array before you buy: usable capacity, fault tolerance, rebuild time, cost per usable TB and failure risk — all computed live from your numbers.",
  dash:"Live dashboard",dashHint:"Real indicators computed instantly from your settings below — change any number and the dashboard, charts and event log update.",
  cfg:"Array settings",cfgHint:"Enter your real or planned drives, with prices in the currency you select (the switcher changes the symbol only). Impossible layouts (like RAID 5 on two drives) show an explicit warning instead of fake numbers. Steps: 1 pick a preset or edit settings, 2 watch the dashboard, 3 compare levels and click a row to adopt it, 4 review risk, then save or export.",
@@ -479,7 +479,7 @@ $("btnLoad").onclick=()=>{try{const p=JSON.parse(localStorage.getItem("raidPlann
    kwh:num(p.kwh,0,1000,0.12),currency:["$","€","د.ع"].includes(p.currency)?p.currency:"$"};
   normalize();render();logEv(I18N[lang].logLoad);}else logEv(I18N[lang].logNoSave);}
  catch(e){logEv(I18N[lang].logNoSave);}};
-$("btnJson").onclick=()=>{download("raid-plan.json",JSON.stringify({by:"Programmer Mortada / المبرمج مرتضى",settings:S,result:R},null,2),"application/json");logEv(I18N[lang].logExport("JSON"));};
+$("btnJson").onclick=()=>{download("raid-plan.json",JSON.stringify({by:"Developer Mortada / المطور مرتضى",settings:S,result:R},null,2),"application/json");logEv(I18N[lang].logExport("JSON"));};
 $("btnCsv").onclick=()=>{const rows=Object.keys(LEVELS).map(k=>{const c=compute(Object.assign({},S,{level:k}));
  return[k,c.ok?c.usableTB.toFixed(2):"",c.ok?c.eff.toFixed(1):"",c.ok?c.fault:"",c.ok&&c.usableTB>0?c.costPerTB.toFixed(2):"",c.ok&&c.rebuildH>0?c.rebuildH.toFixed(1):"",S.currency].join(",");});
  download("raid-compare.csv","level,usableTB,efficiencyPct,failuresSurvived,costPerTB,rebuildHours,currency\n"+rows.join("\n"),"text/csv");logEv(I18N[lang].logExport("CSV"));};
@@ -507,11 +507,11 @@ document.addEventListener("pointermove",e=>{
 function localAnswer(q){
  const s=q.toLowerCase(),ar=lang==="ar",has=(...w)=>w.some(x=>s.includes(x));
  if(has("صابونة","sabouna","من صنعك","من طورك","ما اسمك","من أنت","من انت","who made","who developed","who are you","your name"))
-  return ar?"أنا صابونة AI 🔴 مساعد هذا المشروع، صنّعني المبرمج مرتضى. أجيب عن أسئلة المشروع وخطتك محلياً من حسابات حية، والأسئلة العامة أرسلها إلى موقع صابونة."
-           :"I'm Sabouna AI 🔴, this project's assistant, made by Programmer Mortada. I answer project and plan questions locally from live computations, and send general questions to the Sabouna site.";
+  return ar?"أنا صابونة AI 🔴 مساعد هذا المشروع، صنّعني المطور مرتضى. أجيب عن أسئلة المشروع وخطتك محلياً من حسابات حية، والأسئلة العامة أرسلها إلى موقع صابونة."
+           :"I'm Sabouna AI 🔴, this project's assistant, made by Developer Mortada. I answer project and plan questions locally from live computations, and send general questions to the Sabouna site.";
  if(has("ما هذا المشروع","شنو هذا المشروع","what is this project","عن هذا المشروع","about this project"))
-  return ar?"هذا مخطّط RAID والتخزين من المبرمج مرتضى: تدخل عدد أقراصك وحجمها ونوعها وسعرها، فيحسب فوراً السعة الفعلية وكفاءة التخزين وتحمّل الأعطال وزمن إعادة البناء والكلفة لكل TB ومخاطر الفشل، ويقارن كل مستويات RAID وZFS على نفس الأقراص."
-           :"This is the RAID & Storage Planner by Programmer Mortada: enter your drive count, size, type and price, and it instantly computes usable capacity, efficiency, fault tolerance, rebuild time, cost per TB and failure risk, comparing every RAID/ZFS level on the same drives.";
+  return ar?"هذا مخطّط RAID والتخزين من المطور مرتضى: تدخل عدد أقراصك وحجمها ونوعها وسعرها، فيحسب فوراً السعة الفعلية وكفاءة التخزين وتحمّل الأعطال وزمن إعادة البناء والكلفة لكل TB ومخاطر الفشل، ويقارن كل مستويات RAID وZFS على نفس الأقراص."
+           :"This is the RAID & Storage Planner by Developer Mortada: enter your drive count, size, type and price, and it instantly computes usable capacity, efficiency, fault tolerance, rebuild time, cost per TB and failure risk, comparing every RAID/ZFS level on the same drives.";
  if(has("سعتي","السعة","كم عندي","capacity","usable","how much")){
   if(!R.ok)return ar?"تكوينك الحالي مستحيل بهذا العدد من الأقراص، فلا سعة فعلية بعد — زد الأقراص أو اختر مستوى آخر وستحسبها لك فوراً.":"Your current layout is impossible with this drive count, so there is no usable capacity yet — add drives or pick another level and I will compute it instantly.";
   return ar?("خطتك الحالية: "+I18N.ar.levels[S.level]+" بـ"+S.count+" قرص × "+S.size+"TB. السعة الخام "+fmt(R.raw,1)+"TB والفعلية "+fmt(R.usableTB,2)+"TB بكفاءة "+fmt(R.eff,1)+"%، وتتحمل "+R.fault+" عطلاً متزامناً.")
